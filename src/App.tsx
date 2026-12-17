@@ -27,11 +27,27 @@ function loadSavedWish(): BirthdayWishData {
   }
 }
 
+function checkCreatorMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  const params = new URLSearchParams(window.location.search);
+  return (
+    import.meta.env.DEV ||
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.startsWith('ais-dev-') ||
+    params.get('edit') === '1'
+  );
+}
+
 export default function App() {
+  const canEdit = checkCreatorMode();
   const [screen, setScreen] = useState<'envelope' | 'celebration'>('envelope');
   const [celebrationVisible, setCelebrationVisible] = useState(false);
   const [confettiWaveId, setConfettiWaveId] = useState(0);
-  const [wishData, setWishData] = useState<BirthdayWishData>(loadSavedWish);
+  const [wishData, setWishData] = useState<BirthdayWishData>(() =>
+    canEdit ? loadSavedWish() : DEFAULT_WISH_DATA
+  );
   const [isEditingCard, setIsEditingCard] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
 
@@ -128,20 +144,24 @@ export default function App() {
 
             <div className="mt-2 inline-flex items-center justify-center gap-2 group">
               <h1
-                onClick={() => setIsEditingCard(true)}
-                title="Click to edit birthday title"
-                className="font-display font-bold text-4xl sm:text-5xl md:text-[56px] leading-[1.08] tracking-tight text-[#5D4942] text-balance cursor-pointer drop-shadow-[0_2px_0_rgba(255,248,239,0.9)]"
+                onClick={canEdit ? () => setIsEditingCard(true) : undefined}
+                title={canEdit ? 'Click to edit birthday title' : undefined}
+                className={`font-display font-bold text-4xl sm:text-5xl md:text-[56px] leading-[1.08] tracking-tight text-[#5D4942] text-balance drop-shadow-[0_2px_0_rgba(255,248,239,0.9)] ${
+                  canEdit ? 'cursor-pointer' : ''
+                }`}
               >
                 {wishData.heroTitle}
               </h1>
-              <button
-                type="button"
-                onClick={() => setIsEditingCard(true)}
-                aria-label="Edit birthday title"
-                className="p-2 rounded-full text-[#A88B80] hover:text-[#5D4942] hover:bg-[#FCE4EC] transition-colors cursor-pointer opacity-75 group-hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4A6BC]"
-              >
-                <Pencil className="w-4 h-4" />
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditingCard(true)}
+                  aria-label="Edit birthday title"
+                  className="p-2 rounded-full text-[#A88B80] hover:text-[#5D4942] hover:bg-[#FCE4EC] transition-colors cursor-pointer opacity-75 group-hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4A6BC]"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             <p className="mt-2 font-display text-base sm:text-lg font-bold text-[#7F675E]">
@@ -159,6 +179,7 @@ export default function App() {
             <BirthdayCard
               wishData={wishData}
               onSave={handleSaveWish}
+              canEdit={canEdit}
               isEditing={isEditingCard}
               onOpenEdit={() => setIsEditingCard(true)}
               onCloseEdit={() => setIsEditingCard(false)}

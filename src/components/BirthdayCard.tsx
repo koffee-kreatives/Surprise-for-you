@@ -23,6 +23,7 @@ export const DEFAULT_WISH_DATA: BirthdayWishData = {
 interface BirthdayCardProps {
   wishData: BirthdayWishData;
   onSave: (nextData: BirthdayWishData) => void;
+  canEdit: boolean;
   isEditing: boolean;
   onOpenEdit: () => void;
   onCloseEdit: () => void;
@@ -31,6 +32,7 @@ interface BirthdayCardProps {
 export const BirthdayCard: React.FC<BirthdayCardProps> = ({
   wishData,
   onSave,
+  canEdit,
   isEditing,
   onOpenEdit,
   onCloseEdit,
@@ -88,28 +90,34 @@ export const BirthdayCard: React.FC<BirthdayCardProps> = ({
           className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-dashed border-[#F4A6BC]/45"
         />
 
-        {/* Top-right Edit Button */}
-        <button
-          type="button"
-          onClick={onOpenEdit}
-          aria-label="Edit birthday message"
-          title="Edit birthday wishes"
-          className="relative z-10 float-right ml-3 mb-2 inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-display font-bold text-[#7F675E] bg-[#FCE4EC]/85 hover:bg-[#F8C8D8] border border-[#EAB6C8] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4A6BC]"
-        >
-          <Pencil className="w-3.5 h-3.5" />
-          <span>Edit</span>
-        </button>
+        {/* Card Header Row (flex layout ensures nothing overlaps the Edit button) */}
+        <div className="relative z-10 flex items-start justify-between gap-4">
+          <div className="flex-1 text-center sm:text-left">
+            <p className="text-xs sm:text-sm font-display font-bold tracking-wide text-[#A88B80]">
+              {wishData.subtitle}
+            </p>
 
-        {/* Card Content */}
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#5D4942] leading-snug text-balance">
+              {wishData.cardTitle}
+            </h2>
+          </div>
+
+          {canEdit && (
+            <button
+              type="button"
+              onClick={onOpenEdit}
+              aria-label="Edit birthday message"
+              title="Edit birthday wishes"
+              className="shrink-0 relative z-20 inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-display font-bold text-[#7F675E] bg-[#FCE4EC]/90 hover:bg-[#F8C8D8] border border-[#EAB6C8] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4A6BC]"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Edit</span>
+            </button>
+          )}
+        </div>
+
+        {/* Card Body */}
         <div className="relative z-10 text-center sm:text-left">
-          <p className="text-xs sm:text-sm font-display font-bold tracking-wide text-[#A88B80]">
-            {wishData.subtitle}
-          </p>
-
-          <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#5D4942] leading-snug text-balance">
-            {wishData.cardTitle}
-          </h2>
-
           <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-[#F4A6BC]/55 to-transparent" />
 
           <div className="font-handwriting text-2xl sm:text-[27px] leading-[1.48] text-[#5D4942] whitespace-pre-line">
@@ -134,8 +142,8 @@ export const BirthdayCard: React.FC<BirthdayCardProps> = ({
         </div>
       </article>
 
-      {/* Compact, Pretty Editing Panel */}
-      {isEditing && (
+      {/* Compact, Pretty Editing Panel (only available in creator mode) */}
+      {canEdit && isEditing && (
         <div
           role="dialog"
           aria-modal="true"
@@ -224,7 +232,7 @@ export const BirthdayCard: React.FC<BirthdayCardProps> = ({
                   Birthday Message
                 </span>
                 <textarea
-                  rows={4}
+                  rows={5}
                   value={draft.message}
                   onChange={(e) => setDraft({ ...draft, message: e.target.value })}
                   className="w-full rounded-xl bg-white border border-[#EBC3D1] px-3 py-2 text-sm font-medium text-[#5D4942] leading-relaxed focus:outline-none focus:border-[#F4A6BC] focus:ring-2 focus:ring-[#F8C8D8] resize-y"
