@@ -1,0 +1,6 @@
+{
+  "name": "Pusheen's Little Birthday Surprise",
+  "description": "A kawaii pastel digital birthday gift featuring an animated envelope opening, a 3D rotating strawberry cream cake with a Pusheen-inspired birthday cat, interactive candles, and editable birthday wishes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
